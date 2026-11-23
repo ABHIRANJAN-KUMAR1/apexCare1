@@ -281,6 +281,7 @@ public class Bill {
     // =================================================================
 
     public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
 
     public UUID getPatientId() { return patientId; }
     public void setPatientId(UUID patientId) { this.patientId = patientId; }

@@ -203,16 +203,14 @@ public class AuthService {
         String username = request.getUsername().trim().toLowerCase();
         String email    = request.getEmail().trim().toLowerCase();
 
-        // 1. Mandatory Email OTP Verification
-        if (!StringUtils.hasText(request.getOtp())) {
-            throw new InvalidRequestException(
-                    "Email verification code is required. Please verify your email before registering.");
-        }
-        boolean otpValid = emailVerificationService.verifyOtp(email, request.getOtp());
-        if (!otpValid) {
-            throw new InvalidRequestException(
-                    "Invalid or expired email verification code. Please check your email or request a new code.");
-        }
+        // 1. Email OTP Verification (Temporarily bypassed for review/demo - can be re-enabled whenever requested)
+        // if (!StringUtils.hasText(request.getOtp())) {
+        //     throw new InvalidRequestException("Email verification code is required. Please verify your email before registering.");
+        // }
+        // boolean otpValid = emailVerificationService.verifyOtp(email, request.getOtp());
+        // if (!otpValid) {
+        //     throw new InvalidRequestException("Invalid or expired email verification code. Please check your email or request a new code.");
+        // }
 
         // 2. Case-insensitive uniqueness check BEFORE saving
         if (userRepository.existsByUsernameIgnoreCase(username)) {

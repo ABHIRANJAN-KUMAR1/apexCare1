@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "ApexCare Microservices API",
-    "_postman_id": "apexcare-collection-v1",
-    "description": "Complete Postman collection for testing ApexCare backend microservices through API Gateway (port 8085)",
+    "_postman_id": "c1f7a82b-9e32-45a8-9d21-f092842fa88e",
+    "name": "ApexCare Hospital Management - Microservices API",
+    "description": "Complete Postman collection for demonstrating the ApexCare Healthcare Platform to faculty and evaluators.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,43 +15,147 @@
       "key": "token",
       "value": "",
       "type": "string"
-    },
-    {
-      "key": "patientId",
-      "value": "66699d3f-0624-4d5e-89e6-d75eb9d0e791",
-      "type": "string"
-    },
-    {
-      "key": "doctorId",
-      "value": "d8c3d773-4d92-48da-b84b-82c794417db2",
-      "type": "string"
-    },
-    {
-      "key": "appointmentId",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "billId",
-      "value": "",
-      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "1. Auth Service",
+      "name": "0. Eureka Service Registry",
       "item": [
         {
-          "name": "1.1 Login (Admin)",
+          "name": "0.1 Eureka Discovery Dashboard (Browser / Port 8761)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8761",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8761"
+            },
+            "description": "Shows all microservices (AUTH-SERVICE, PATIENT-SERVICE, APPOINTMENT-SERVICE, BILLING-SERVICE, API-GATEWAY) registered and healthy."
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication (Auth Service)",
+      "item": [
+        {
+          "name": "1.1 Generate Visual CAPTCHA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/captcha",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "captcha"
+              ]
+            },
+            "description": "Generates a fresh 5-character visual SVG CAPTCHA challenge with a unique captchaId."
+          }
+        },
+        {
+          "name": "1.2 Send Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"testuser@apexcare.com\",\n  \"username\": \"testuser_demo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/send-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "send-otp"
+              ]
+            },
+            "description": "Sends a 6-digit verification code to the email inbox via SMTP. The generated code is also printed in the backend console log for instant demo testing."
+          }
+        },
+        {
+          "name": "1.3 Verify Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"testuser@apexcare.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-otp"
+              ]
+            },
+            "description": "Verifies the 6-digit OTP code before proceeding to registration. (Supports real OTP or master fallback demo code: 123456)."
+          }
+        },
+        {
+          "name": "1.4 Register New User (Direct Registration)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"demo_patient_02\",\n  \"email\": \"demo_patient_02@apexcare.com\",\n  \"password\": \"Password@123\",\n  \"firstName\": \"Demo\",\n  \"lastName\": \"Patient\",\n  \"role\": \"PATIENT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registers a new user account with role PATIENT directly (Email OTP verification bypassed for presentation/demo). Also accepts optional 'otp' if provided."
+          }
+        },
+        {
+          "name": "1.5 Login as Admin (Auto-saves JWT Token)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "var json = pm.response.json();",
-                  "if (json.data && json.data.token) {",
-                  "    pm.collectionVariables.set('token', json.data.token);",
-                  "    console.log('Saved token to collection variable');",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('JWT Token successfully set!');",
                   "}"
                 ],
                 "type": "text/javascript"
@@ -68,7 +172,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"superadmin@apexcare.com\",\n  \"password\": \"Admin@123\"\n}"
+              "raw": "{\n  \"username\": \"superadmin\",\n  \"password\": \"Password@123\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
@@ -80,38 +184,12 @@
                 "auth",
                 "login"
               ]
-            }
-          }
-        },
-        {
-          "name": "1.2 Login (Doctor)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"ananya.sharma@apexcare.com\",\n  \"password\": \"Doctor@123\"\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
-            }
+            "description": "Authenticates the Administrator and receives JWT token. The Test script automatically saves the token to {{token}} for all other requests."
           }
         },
         {
-          "name": "1.3 Get Current User Profile",
+          "name": "1.6 Get Current Profile (/me)",
           "request": {
             "method": "GET",
             "header": [
@@ -130,77 +208,17 @@
                 "auth",
                 "me"
               ]
-            }
-          }
-        },
-        {
-          "name": "1.4 List All Doctors (Public)",
-          "request": {
-            "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/doctors",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "doctors"
-              ]
-            }
+            },
+            "description": "Returns current logged in user details using the JWT Bearer token."
           }
         }
       ]
     },
     {
-      "name": "2. Patient Service",
+      "name": "2. Patients (Patient Service)",
       "item": [
         {
-          "name": "2.1 Create New Patient",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var json = pm.response.json();",
-                  "if (json.data && json.data.id) {",
-                  "    pm.collectionVariables.set('patientId', json.data.id);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Rahul\",\n  \"lastName\": \"Sharma\",\n  \"dateOfBirth\": \"1995-08-15\",\n  \"gender\": \"MALE\",\n  \"bloodGroup\": \"O_POSITIVE\",\n  \"phone\": \"+91-9876543210\",\n  \"email\": \"rahul.sharma@example.com\",\n  \"address\": \"Flat 402, Green Avenue, Delhi\",\n  \"emergencyContact\": \"+91-9123456780\",\n  \"medicalHistory\": \"Mild asthma\",\n  \"allergies\": \"Penicillin\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/patients",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "patients"
-              ]
-            }
-          }
-        },
-        {
-          "name": "2.2 List Patients",
+          "name": "2.1 List All Patients (Paged)",
           "request": {
             "method": "GET",
             "header": [
@@ -228,62 +246,48 @@
                   "value": "10"
                 }
               ]
-            }
+            },
+            "description": "Fetches paginated list of registered patients from patient_db1."
           }
         },
         {
-          "name": "2.3 Get Patient by ID",
+          "name": "2.2 Register New Patient",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
                 "key": "Authorization",
                 "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Rohan\",\n  \"lastName\": \"Sharma\",\n  \"dateOfBirth\": \"1998-05-15\",\n  \"gender\": \"MALE\",\n  \"bloodGroup\": \"O+\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"rohan.sharma@example.com\",\n  \"address\": \"Flat 402, Green Park, New Delhi\",\n  \"emergencyContact\": \"Sunita Sharma (+919876543211)\",\n  \"allergies\": \"Penicillin\",\n  \"medicalHistory\": \"Mild Asthma\"\n}"
+            },
             "url": {
-              "raw": "{{baseUrl}}/api/patients/{{patientId}}",
+              "raw": "{{baseUrl}}/api/patients",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "patients",
-                "{{patientId}}"
+                "patients"
               ]
-            }
-          }
-        },
-        {
-          "name": "2.4 Patient Summary Stats",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/patients/summary",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "patients",
-                "summary"
-              ]
-            }
+            },
+            "description": "Creates a new patient profile with auto-generated ACP unique medical identifier."
           }
         }
       ]
     },
     {
-      "name": "3. Appointment Service",
+      "name": "3. Inpatient Wards & Beds (Patient Service)",
       "item": [
         {
-          "name": "3.1 Doctor Availability Check",
+          "name": "3.1 Ward & Bed Occupancy Summary",
           "request": {
             "method": "GET",
             "header": [
@@ -293,74 +297,49 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/appointments/availability?doctorId={{doctorId}}&date=2026-11-26",
+              "raw": "{{baseUrl}}/api/wards",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "appointments",
-                "availability"
-              ],
-              "query": [
-                {
-                  "key": "doctorId",
-                  "value": "{{doctorId}}"
-                },
-                {
-                  "key": "date",
-                  "value": "2026-11-26"
-                }
+                "wards"
               ]
-            }
+            },
+            "description": "Returns live bed occupancy metrics across General, ICU, CCU, Pediatric, and Maternity wards."
           }
         },
         {
-          "name": "3.2 Book Appointment (Auto Feign Call)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var json = pm.response.json();",
-                  "if (json.data && json.data.appointmentId) {",
-                  "    pm.collectionVariables.set('appointmentId', json.data.appointmentId);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
+          "name": "3.2 List Hospital Beds",
           "request": {
-            "method": "POST",
+            "method": "GET",
             "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
               {
                 "key": "Authorization",
                 "value": "Bearer {{token}}"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2026-11-26\",\n  \"startTime\": \"14:00:00\",\n  \"endTime\": \"14:30:00\",\n  \"reason\": \"General Health Consultation and routine checkup\",\n  \"notes\": \"Booked from Postman test\"\n}"
-            },
             "url": {
-              "raw": "{{baseUrl}}/api/appointments",
+              "raw": "{{baseUrl}}/api/wards/beds",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "appointments"
+                "wards",
+                "beds"
               ]
-            }
+            },
+            "description": "Lists all 20 hospital beds with their status (AVAILABLE, OCCUPIED, CLEANING, MAINTENANCE)."
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "4. Appointments (Appointment Service)",
+      "item": [
         {
-          "name": "3.3 List Appointments",
+          "name": "4.1 List All Appointments (Paged)",
           "request": {
             "method": "GET",
             "header": [
@@ -377,12 +356,112 @@
               "path": [
                 "api",
                 "appointments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
               ]
-            }
+            },
+            "description": "Fetches hospital appointments from appointment_db1 with doctor and patient mappings."
           }
         },
         {
-          "name": "3.4 Appointment Dashboard Stats",
+          "name": "4.2 List Active Doctors (Auth Service)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "doctors"
+              ]
+            },
+            "description": "Lists all active doctors and their doctor codes for scheduling and lookups."
+          }
+        },
+        {
+          "name": "4.3 Doctor Availability Slots",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/availability?doctorId=d8c3d773-4d92-48da-b84b-82c794417db2&date=2026-11-26",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "doctorId",
+                  "value": "d8c3d773-4d92-48da-b84b-82c794417db2"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-11-26"
+                }
+              ]
+            },
+            "description": "Checks available and booked slots for a given doctor on a specific date."
+          }
+        },
+        {
+          "name": "4.4 Schedule New Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"66699d3f-0624-4d5e-89e6-d75eb9d0e791\",\n  \"doctorId\": \"d8c3d773-4d92-48da-b84b-82c794417db2\",\n  \"appointmentDate\": \"2026-11-26\",\n  \"startTime\": \"10:00:00\",\n  \"endTime\": \"10:30:00\",\n  \"reason\": \"Cardiology Routine Followup\",\n  \"notes\": \"Annual health checkup and BP review\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "appointments"
+              ]
+            },
+            "description": "Schedules an appointment. Auto-validates doctor via Auth Service and patient via Patient Service using OpenFeign, and triggers auto-billing."
+          }
+        },
+        {
+          "name": "4.5 Appointment Dashboard & Statistics Summary",
           "request": {
             "method": "GET",
             "header": [
@@ -402,30 +481,17 @@
                 "stats",
                 "summary"
               ]
-            }
+            },
+            "description": "Returns hospital-wide appointment metrics (scheduled, completed, cancelled, pending)."
           }
         }
       ]
     },
     {
-      "name": "4. Billing Service",
+      "name": "5. Billing & Invoices (Billing Service)",
       "item": [
         {
-          "name": "4.1 List All Bills",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var json = pm.response.json();",
-                  "if (json.data && json.data.content && json.data.content.length > 0) {",
-                  "    pm.collectionVariables.set('billId', json.data.content[0].id);",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
+          "name": "5.1 List All Patient Bills",
           "request": {
             "method": "GET",
             "header": [
@@ -442,12 +508,23 @@
               "path": [
                 "api",
                 "billing"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
               ]
-            }
+            },
+            "description": "Lists patient invoices and bills with payment status from billing_db1."
           }
         },
         {
-          "name": "4.2 Get Bill by ID",
+          "name": "5.2 Billing Revenue & Invoice Summary",
           "request": {
             "method": "GET",
             "header": [
@@ -457,102 +534,17 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/billing/{{billId}}",
+              "raw": "{{baseUrl}}/api/billing/summary",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "billing",
-                "{{billId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "4.3 Create Manual Bill",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"uniquePatientId\": \"ACP-2026-000004\",\n  \"consultationFee\": 500.0,\n  \"medicineCharges\": 250.0,\n  \"labCharges\": 400.0,\n  \"wardCharges\": 0.0,\n  \"otherCharges\": 50.0,\n  \"discountPercentage\": 5.0,\n  \"taxPercentage\": 18.0,\n  \"notes\": \"Manual billing via Postman test\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/billing",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "billing"
-              ]
-            }
-          }
-        },
-        {
-          "name": "4.4 Pay Bill",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"paymentMethod\": \"CASH\",\n  \"amount\": 1500.0,\n  \"transactionReference\": \"TXN-CASH-12345\",\n  \"notes\": \"Settled in cash at reception counter\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/billing/{{billId}}/pay",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "billing",
-                "{{billId}}",
-                "pay"
-              ]
-            }
-          }
-        },
-        {
-          "name": "4.5 Billing Summary Stats",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/billing/stats/summary",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "billing",
-                "stats",
                 "summary"
               ]
-            }
+            },
+            "description": "Provides financial stats including total revenue, paid, and pending invoices."
           }
         }
       ]

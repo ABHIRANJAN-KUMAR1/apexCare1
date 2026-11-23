@@ -1,4 +1,4 @@
-package com.apexcare.auth.dto;
+﻿package com.apexcare.auth.dto;
 
 import com.apexcare.auth.entity.Role;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -56,8 +56,7 @@ public class RegisterRequest {
     @Size(max = 16)
     private String captchaAnswer;
 
-    @NotBlank(message = "Email verification code is required")
-    @Pattern(regexp = "^[0-9]{6}$", message = "Email verification code must be exactly 6 digits")
+    // Optional OTP (Temporarily optional so registration works directly without email verification for review/demo)
     private String otp;
 
     // ---- getters / setters ----

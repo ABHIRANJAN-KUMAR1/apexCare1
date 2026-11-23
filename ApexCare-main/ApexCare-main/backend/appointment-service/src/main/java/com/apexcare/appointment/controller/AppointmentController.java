@@ -1,3 +1,4 @@
+
 package com.apexcare.appointment.controller;
 
 import com.apexcare.appointment.dto.ApiResponse;
@@ -44,10 +45,10 @@ public class AppointmentController {
     @Operation(summary = "Schedule an appointment")
     public ResponseEntity<ApiResponse<AppointmentResponse>> create(
             @Valid @RequestBody AppointmentRequest request,
-            @AuthenticationPrincipal JwtPrincipal principal
-    ) {
+            @AuthenticationPrincipal JwtPrincipal principal) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Appointment created successfully", appointmentService.create(request, principal)));
+                .body(ApiResponse.ok("Appointment created successfully",
+                        appointmentService.create(request, principal)));
     }
 
     @GetMapping
@@ -58,8 +59,7 @@ public class AppointmentController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) AppointmentStatus status,
             @PageableDefault(size = 10, sort = "appointmentDate") Pageable pageable,
-            @AuthenticationPrincipal JwtPrincipal principal
-    ) {
+            @AuthenticationPrincipal JwtPrincipal principal) {
         return ResponseEntity.ok(ApiResponse.ok("Appointments retrieved",
                 appointmentService.list(patientId, doctorId, date, status, pageable, principal)));
     }
@@ -70,14 +70,13 @@ public class AppointmentController {
         return ResponseEntity.ok(ApiResponse.ok("Stats retrieved", appointmentService.stats(principal)));
     }
 
-    @GetMapping({"/availability", "/doctor/{doctorId}/availability"})
+    @GetMapping({ "/availability", "/doctor/{doctorId}/availability" })
     @Operation(summary = "Check doctor booked slots for a date")
     public ResponseEntity<ApiResponse<List<AppointmentResponse>>> availability(
             @PathVariable(required = false) UUID doctorId,
             @RequestParam(required = false) UUID doctorIdParam,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @AuthenticationPrincipal JwtPrincipal principal
-    ) {
+            @AuthenticationPrincipal JwtPrincipal principal) {
         UUID effectiveDoctorId = doctorId != null ? doctorId : doctorIdParam;
         return ResponseEntity.ok(ApiResponse.ok("Availability retrieved",
                 appointmentService.availability(effectiveDoctorId, date, principal)));
@@ -85,33 +84,42 @@ public class AppointmentController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get appointment")
-    public ResponseEntity<ApiResponse<AppointmentResponse>> get(@PathVariable UUID id, @AuthenticationPrincipal JwtPrincipal principal) {
+    public ResponseEntity<ApiResponse<AppointmentResponse>> get(@PathVariable UUID id,
+            @AuthenticationPrincipal JwtPrincipal principal) {
         return ResponseEntity.ok(ApiResponse.ok("Appointment retrieved", appointmentService.get(id, principal)));
     }
 
-    @RequestMapping(value = {"/{id}", "/{id}/reschedule"}, method = {org.springframework.web.bind.annotation.RequestMethod.PUT, org.springframework.web.bind.annotation.RequestMethod.POST, org.springframework.web.bind.annotation.RequestMethod.PATCH})
+    @RequestMapping(value = { "/{id}", "/{id}/reschedule" }, method = {
+            org.springframework.web.bind.annotation.RequestMethod.PUT,
+            org.springframework.web.bind.annotation.RequestMethod.POST,
+            org.springframework.web.bind.annotation.RequestMethod.PATCH })
     @Operation(summary = "Reschedule appointment")
     public ResponseEntity<ApiResponse<AppointmentResponse>> reschedule(
             @PathVariable UUID id,
             @Valid @RequestBody AppointmentRequest request,
-            @AuthenticationPrincipal JwtPrincipal principal
-    ) {
-        return ResponseEntity.ok(ApiResponse.ok("Appointment rescheduled", appointmentService.reschedule(id, request, principal)));
+            @AuthenticationPrincipal JwtPrincipal principal) {
+        return ResponseEntity
+                .ok(ApiResponse.ok("Appointment rescheduled", appointmentService.reschedule(id, request, principal)));
     }
 
-    @RequestMapping(value = "/{id}/cancel", method = {org.springframework.web.bind.annotation.RequestMethod.POST, org.springframework.web.bind.annotation.RequestMethod.PUT, org.springframework.web.bind.annotation.RequestMethod.PATCH})
+    @RequestMapping(value = "/{id}/cancel", method = { org.springframework.web.bind.annotation.RequestMethod.POST,
+            org.springframework.web.bind.annotation.RequestMethod.PUT,
+            org.springframework.web.bind.annotation.RequestMethod.PATCH })
     @Operation(summary = "Cancel appointment")
-    public ResponseEntity<ApiResponse<AppointmentResponse>> cancel(@PathVariable UUID id, @AuthenticationPrincipal JwtPrincipal principal) {
+    public ResponseEntity<ApiResponse<AppointmentResponse>> cancel(@PathVariable UUID id,
+            @AuthenticationPrincipal JwtPrincipal principal) {
         return ResponseEntity.ok(ApiResponse.ok("Appointment cancelled", appointmentService.cancel(id, principal)));
     }
 
-    @RequestMapping(value = "/{id}/status", method = {org.springframework.web.bind.annotation.RequestMethod.POST, org.springframework.web.bind.annotation.RequestMethod.PATCH, org.springframework.web.bind.annotation.RequestMethod.PUT})
+    @RequestMapping(value = "/{id}/status", method = { org.springframework.web.bind.annotation.RequestMethod.POST,
+            org.springframework.web.bind.annotation.RequestMethod.PATCH,
+            org.springframework.web.bind.annotation.RequestMethod.PUT })
     @Operation(summary = "Update appointment status or consultation notes")
     public ResponseEntity<ApiResponse<AppointmentResponse>> status(
             @PathVariable UUID id,
             @Valid @RequestBody StatusUpdateRequest request,
-            @AuthenticationPrincipal JwtPrincipal principal
-    ) {
-        return ResponseEntity.ok(ApiResponse.ok("Appointment updated", appointmentService.updateStatus(id, request, principal)));
+            @AuthenticationPrincipal JwtPrincipal principal) {
+        return ResponseEntity
+                .ok(ApiResponse.ok("Appointment updated", appointmentService.updateStatus(id, request, principal)));
     }
 }
