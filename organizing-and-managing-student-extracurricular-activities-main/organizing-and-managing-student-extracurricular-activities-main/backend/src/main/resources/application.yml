@@ -1,8 +1,0 @@
-server:
-  port: 8080
-  servlet:
-    context-path: /api
-
-app:
-  jwt:
-    secret: V2hhdGV2ZXJZb3VTZWVMaWtlQVNlY3JldEtleUZvckRldk9ubHk=
