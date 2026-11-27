@@ -1,0 +1,8 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "ApexCare Patient Service", "version": "1.0.0" },
+  "paths": {
+    "/api/patients": { "get": { "summary": "List paginated patients" }, "post": { "summary": "Register patient EHR" } },
+    "/api/patients/{id}": { "get": { "summary": "Get patient medical record" } }
+  }
+}
