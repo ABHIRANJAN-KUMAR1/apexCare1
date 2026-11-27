@@ -1,0 +1,8 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "ApexCare Appointment Service", "version": "1.0.0" },
+  "paths": {
+    "/api/appointments": { "get": { "summary": "List scheduled appointments" }, "post": { "summary": "Book consultation" } },
+    "/api/appointments/availability": { "get": { "summary": "Check doctor slot availability" } }
+  }
+}
