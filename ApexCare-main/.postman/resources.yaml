@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 515d245d-615a-44eb-8533-985d3faff81d
+
+localResources:
+  collections:
+    - ../ApexCare-main/ApexCare_Postman_Collection.json
