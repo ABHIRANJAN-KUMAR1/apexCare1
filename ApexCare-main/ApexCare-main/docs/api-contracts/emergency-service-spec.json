@@ -1,0 +1,9 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "ApexCare Emergency & Triage Service", "version": "1.0.0" },
+  "paths": {
+    "/api/appointments/emergency/broadcast": { "post": { "summary": "Trigger Code Blue/Red siren" } },
+    "/api/appointments/emergency/alerts": { "get": { "summary": "Get active hospital emergency alerts" } },
+    "/api/appointments/emergency/ambulances": { "get": { "summary": "List incoming ambulance fleet" }, "post": { "summary": "Register ambulance triage" } }
+  }
+}
