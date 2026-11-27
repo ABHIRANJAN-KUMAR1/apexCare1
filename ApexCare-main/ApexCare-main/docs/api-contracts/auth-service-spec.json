@@ -1,0 +1,10 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "ApexCare Auth Service", "version": "1.0.0" },
+  "paths": {
+    "/api/auth/register": { "post": { "summary": "Register user or patient" } },
+    "/api/auth/login": { "post": { "summary": "Authenticate with JWT" } },
+    "/api/auth/doctors": { "get": { "summary": "List approved doctors" } },
+    "/api/auth/users/{id}/approve": { "post": { "summary": "Admin staff approval" } }
+  }
+}
