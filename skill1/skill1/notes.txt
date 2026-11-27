@@ -1,3 +1,0 @@
-Skill1 - Git Version Control Lab
-Using VS Code and GitHub
-Feature update added in skill1 project
