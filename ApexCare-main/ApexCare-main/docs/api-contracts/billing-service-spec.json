@@ -1,0 +1,8 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "ApexCare Billing Service", "version": "1.0.0" },
+  "paths": {
+    "/api/billing": { "get": { "summary": "List billing invoices" }, "post": { "summary": "Generate medical bill" } },
+    "/api/billing/{id}/pay": { "put": { "summary": "Process payment receipt" } }
+  }
+}
