@@ -207,18 +207,16 @@ public class AuthService {
         String username = request.getUsername().trim().toLowerCase();
         String email = request.getEmail().trim().toLowerCase();
 
-        // 1. Email OTP Verification (Temporarily bypassed for review/demo - can be
-        // re-enabled whenever requested)
-        // if (!StringUtils.hasText(request.getOtp())) {
-        // throw new InvalidRequestException("Email verification code is required.
-        // Please verify your email before registering.");
-        // }
-        // boolean otpValid = emailVerificationService.verifyOtp(email,
-        // request.getOtp());
-        // if (!otpValid) {
-        // throw new InvalidRequestException("Invalid or expired email verification
-        // code. Please check your email or request a new code.");
-        // }
+        // 1. Mandatory Email OTP Verification
+        if (!StringUtils.hasText(request.getOtp())) {
+            throw new InvalidRequestException(
+                    "Email verification code is required. Please verify your email before registering.");
+        }
+        boolean otpValid = emailVerificationService.verifyOtp(email, request.getOtp());
+        if (!otpValid) {
+            throw new InvalidRequestException(
+                    "Invalid or expired email verification code. Please check your email or request a new code.");
+        }
 
         // 2. Case-insensitive uniqueness check BEFORE saving
         if (userRepository.existsByUsernameIgnoreCase(username)) {
@@ -266,16 +264,6 @@ public class AuthService {
         // DOCTOR, NURSE, BILLING_ADMIN, RECEPTIONIST
         boolean isStaff = (role == Role.DOCTOR || role == Role.NURSE
                 || role == Role.BILLING_ADMIN || role == Role.RECEPTIONIST);
-        // Staff roles administrator approval flow (temporarily bypassed on user
-        // request; easily re-enabled anytime)
-        // boolean isStaff = (role == Role.DOCTOR || role == Role.NURSE
-        // || role == Role.BILLING_ADMIN || role == Role.RECEPTIONIST);
-        // if (isStaff) {
-        // user.setEnabled(false); // Awaiting Administrator Approval
-        // } else {
-        // user.setEnabled(true);
-        // user.recordLogin();
-        // }
 
         if (isStaff) {
             user.setEnabled(false); // Awaiting Administrator Approval
@@ -283,15 +271,11 @@ public class AuthService {
             user.setEnabled(true);
             user.recordLogin();
         }
-        user.setEnabled(true);
-        user.recordLogin();
 
         User saved = userRepository.save(user);
 
         log.info("User registered username={} userId={} role={} enabled={} emailVerified=true",
                 saved.getUsername(), saved.getId(), saved.getRole(), saved.isEnabled());
-        log.info("User registered username={} userId={} role={} enabled=true emailVerified=true",
-                saved.getUsername(), saved.getId(), saved.getRole());
 
         if (isStaff) {
             AuthTokenResponse resp = new AuthTokenResponse();
@@ -304,8 +288,6 @@ public class AuthService {
             return resp; // token left null so unapproved staff cannot auto-authenticate
         }
 
-        // Always return complete JWT token immediately for all roles (Doctor, Nurse,
-        // Patient, Admin)
         return toToken(saved);
     }
 
@@ -362,8 +344,9 @@ public class AuthService {
         }
 
         if (!user.isEnabled()) {
-            user.setEnabled(true); // Auto-activate any previously pending account
-            userRepository.save(user);
+            log.warn("Login blocked (account pending admin approval or disabled) username={}", username);
+            throw new InvalidRequestException(
+                    "Your staff account is pending Administrator approval. You cannot sign in until an Admin verifies and accepts your account.");
         }
 
         // Email Verification Enforcement
