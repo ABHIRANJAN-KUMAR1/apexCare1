@@ -1,0 +1,27 @@
+# Ignore everything in Downloads root
+/*
+
+# Whitelist ApexCare project files
+!/.gitignore
+!/ApexCare-main/
+!/ApexCare-main/**
+!/ApexCare_Postman_Collection.json
+!/docker-compose.yml
+!/docker-start.bat
+!/docker-stop.bat
+!/docker/
+!/docker/**
+!/postman/
+!/postman/**
+!/start-backend.bat
+!/stop-backend.bat
+!/.postman/
+!/.postman/**
+!/.vscode/
+!/.vscode/**
+
+# Standard Java & Maven ignores inside ApexCare
+**/target/
+**/.idea/
+**/*.class
+**/*.log
