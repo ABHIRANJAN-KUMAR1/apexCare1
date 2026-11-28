@@ -262,25 +262,50 @@ public class AuthService {
             user.setDoctorCode(allocateDoctorCode(request.getDoctorCode()));
         }
 
-        // Staff roles administrator approval flow (temporarily bypassed on user request; easily re-enabled anytime)
-        // boolean isStaff = (role == Role.DOCTOR || role == Role.NURSE 
-        //                 || role == Role.BILLING_ADMIN || role == Role.RECEPTIONIST);
+        // Staff roles require administrator approval before activation:
+        // DOCTOR, NURSE, BILLING_ADMIN, RECEPTIONIST
+        boolean isStaff = (role == Role.DOCTOR || role == Role.NURSE
+                || role == Role.BILLING_ADMIN || role == Role.RECEPTIONIST);
+        // Staff roles administrator approval flow (temporarily bypassed on user
+        // request; easily re-enabled anytime)
+        // boolean isStaff = (role == Role.DOCTOR || role == Role.NURSE
+        // || role == Role.BILLING_ADMIN || role == Role.RECEPTIONIST);
         // if (isStaff) {
-        //     user.setEnabled(false); // Awaiting Administrator Approval
+        // user.setEnabled(false); // Awaiting Administrator Approval
         // } else {
-        //     user.setEnabled(true);
-        //     user.recordLogin();
+        // user.setEnabled(true);
+        // user.recordLogin();
         // }
 
+        if (isStaff) {
+            user.setEnabled(false); // Awaiting Administrator Approval
+        } else {
+            user.setEnabled(true);
+            user.recordLogin();
+        }
         user.setEnabled(true);
         user.recordLogin();
 
         User saved = userRepository.save(user);
 
+        log.info("User registered username={} userId={} role={} enabled={} emailVerified=true",
+                saved.getUsername(), saved.getId(), saved.getRole(), saved.isEnabled());
         log.info("User registered username={} userId={} role={} enabled=true emailVerified=true",
                 saved.getUsername(), saved.getId(), saved.getRole());
 
-        // Always return complete JWT token immediately for all roles (Doctor, Nurse, Patient, Admin)
+        if (isStaff) {
+            AuthTokenResponse resp = new AuthTokenResponse();
+            resp.setUserId(saved.getId());
+            resp.setUsername(saved.getUsername());
+            resp.setRole(saved.getRole());
+            resp.setFirstName(saved.getFirstName());
+            resp.setLastName(saved.getLastName());
+            resp.setCreatedAt(saved.getCreatedAt());
+            return resp; // token left null so unapproved staff cannot auto-authenticate
+        }
+
+        // Always return complete JWT token immediately for all roles (Doctor, Nurse,
+        // Patient, Admin)
         return toToken(saved);
     }
 
@@ -362,16 +387,13 @@ public class AuthService {
     // -----------------------------------------------------------------
     @Transactional(readOnly = true)
     public void forgotPassword(ForgotPasswordRequest request) {
-        if (request.getEmail() == null) {
-            return; // silently succeed
+        if (request != null && request.getEmail() != null) {
+            String email = request.getEmail().trim().toLowerCase();
+            userRepository.findByEmailIgnoreCase(email)
+                    .ifPresent(user -> log.info(
+                            "Password reset requested userId={} (delivery is simulated)",
+                            user.getId()));
         }
-        String email = request.getEmail().trim().toLowerCase();
-
-        userRepository.findByEmailIgnoreCase(email)
-                .ifPresent(user -> log.info(
-                        "Password reset requested userId={} (delivery is simulated)",
-                        user.getId()));
-
         // Deliberately do not reveal whether the email exists.
     }
 
