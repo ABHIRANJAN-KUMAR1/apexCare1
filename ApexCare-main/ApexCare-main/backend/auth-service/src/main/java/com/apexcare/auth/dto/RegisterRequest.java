@@ -1,4 +1,4 @@
-﻿package com.apexcare.auth.dto;
+package com.apexcare.auth.dto;
 
 import com.apexcare.auth.entity.Role;
 import com.fasterxml.jackson.annotation.JsonProperty;

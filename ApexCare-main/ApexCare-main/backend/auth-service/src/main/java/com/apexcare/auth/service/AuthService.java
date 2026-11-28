@@ -39,8 +39,7 @@ public class AuthService {
      * Prevents username enumeration via response-time side channel.
      * The value itself is irrelevant - it just needs to be a valid BCrypt hash.
      */
-    private static final String DUMMY_HASH =
-            "$2a$10$abcdefghijklmnopqrstuvABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    private static final String DUMMY_HASH = "$2a$10$abcdefghijklmnopqrstuvABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     private static final Set<Role> SELF_REGISTER_ROLES = EnumSet.of(
             Role.PATIENT,
@@ -57,10 +56,10 @@ public class AuthService {
     private final EmailVerificationService emailVerificationService;
 
     public AuthService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder,
-                       JwtService jwtService,
-                       CaptchaService captchaService,
-                       EmailVerificationService emailVerificationService) {
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            CaptchaService captchaService,
+            EmailVerificationService emailVerificationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -72,21 +71,19 @@ public class AuthService {
     // REGISTER - role-based public self-registration with Email OTP
     // -----------------------------------------------------------------
     private static final Pattern STRICT_EMAIL_PATTERN = Pattern.compile(
-            "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,15}$"
-    );
+            "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,15}$");
 
     private static final Pattern STRICT_USERNAME_PATTERN = Pattern.compile(
-            "^[a-zA-Z0-9._-]+$"
-    );
+            "^[a-zA-Z0-9._-]+$");
 
     private static final java.util.Set<String> DISPOSABLE_EMAIL_DOMAINS = java.util.Set.of(
             "mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com",
             "throwawaymail.com", "yopmail.com", "sharklasers.com", "dispostable.com",
-            "getairmail.com", "trashmail.com", "temp-mail.org", "fake.com"
-    );
+            "getairmail.com", "trashmail.com", "temp-mail.org", "fake.com");
 
     /**
-     * Checks whether a username conforms to the format policy and is not already registered.
+     * Checks whether a username conforms to the format policy and is not already
+     * registered.
      */
     public UsernameCheckResponse checkUsernameAvailability(String rawUsername) {
         if (!StringUtils.hasText(rawUsername)) {
@@ -118,14 +115,15 @@ public class AuthService {
     private List<String> generateUsernameSuggestions(String base) {
         List<String> suggestions = new ArrayList<>();
         int year = java.time.Year.now().getValue();
-        String[] suffixes = {"", "_care", "_med", "99", String.valueOf(year)};
+        String[] suffixes = { "", "_care", "_med", "99", String.valueOf(year) };
         Random random = new Random();
 
         for (String suffix : suffixes) {
             String candidate = suffix.isEmpty() ? (base + (100 + random.nextInt(900))) : (base + suffix);
             if (!userRepository.existsByUsernameIgnoreCase(candidate) && !suggestions.contains(candidate)) {
                 suggestions.add(candidate);
-                if (suggestions.size() >= 3) break;
+                if (suggestions.size() >= 3)
+                    break;
             }
         }
         return suggestions;
@@ -143,17 +141,20 @@ public class AuthService {
         if (atIndex > 0) {
             String domain = cleanEmail.substring(atIndex + 1);
             if (DISPOSABLE_EMAIL_DOMAINS.contains(domain)) {
-                throw new InvalidRequestException("Temporary or disposable email domains are not allowed. Please use a valid email.");
+                throw new InvalidRequestException(
+                        "Temporary or disposable email domains are not allowed. Please use a valid email.");
             }
             String[] parts = domain.split("\\.");
             if (parts.length < 2 || parts[parts.length - 1].length() < 2) {
-                throw new InvalidRequestException("Invalid email domain. Please enter a valid domain like .com, .org, or .in");
+                throw new InvalidRequestException(
+                        "Invalid email domain. Please enter a valid domain like .com, .org, or .in");
             }
         }
     }
 
     /**
-     * Issues an email verification OTP code after checking username uniqueness (if provided),
+     * Issues an email verification OTP code after checking username uniqueness (if
+     * provided),
      * email format, disposable status, and account non-existence.
      */
     public SendOtpResponse sendVerificationOtp(SendOtpRequest request) {
@@ -161,7 +162,8 @@ public class AuthService {
             throw new InvalidRequestException("Email address is required");
         }
 
-        // Validate username uniqueness upfront if provided so user isn't stuck after verifying OTP
+        // Validate username uniqueness upfront if provided so user isn't stuck after
+        // verifying OTP
         if (StringUtils.hasText(request.getUsername())) {
             UsernameCheckResponse usernameCheck = checkUsernameAvailability(request.getUsername());
             if (!usernameCheck.isAvailable()) {
@@ -173,7 +175,8 @@ public class AuthService {
         String email = request.getEmail().trim().toLowerCase();
 
         if (userRepository.existsByEmailIgnoreCase(email)) {
-            throw new InvalidRequestException("An account with this email address is already registered. Please sign in instead.");
+            throw new InvalidRequestException(
+                    "An account with this email address is already registered. Please sign in instead.");
         }
 
         return emailVerificationService.sendVerificationOtp(email);
@@ -193,7 +196,8 @@ public class AuthService {
     @Transactional
     public AuthTokenResponse register(RegisterRequest request) {
 
-        // Optional CAPTCHA check if provided (mandatory verification is enforced via Email OTP)
+        // Optional CAPTCHA check if provided (mandatory verification is enforced via
+        // Email OTP)
         if (StringUtils.hasText(request.getCaptchaId()) && StringUtils.hasText(request.getCaptchaAnswer())) {
             captchaService.validateCaptcha(request.getCaptchaId(), request.getCaptchaAnswer());
         }
@@ -201,23 +205,29 @@ public class AuthService {
         validateEmail(request.getEmail());
 
         String username = request.getUsername().trim().toLowerCase();
-        String email    = request.getEmail().trim().toLowerCase();
+        String email = request.getEmail().trim().toLowerCase();
 
-        // 1. Email OTP Verification (Temporarily bypassed for review/demo - can be re-enabled whenever requested)
+        // 1. Email OTP Verification (Temporarily bypassed for review/demo - can be
+        // re-enabled whenever requested)
         // if (!StringUtils.hasText(request.getOtp())) {
-        //     throw new InvalidRequestException("Email verification code is required. Please verify your email before registering.");
+        // throw new InvalidRequestException("Email verification code is required.
+        // Please verify your email before registering.");
         // }
-        // boolean otpValid = emailVerificationService.verifyOtp(email, request.getOtp());
+        // boolean otpValid = emailVerificationService.verifyOtp(email,
+        // request.getOtp());
         // if (!otpValid) {
-        //     throw new InvalidRequestException("Invalid or expired email verification code. Please check your email or request a new code.");
+        // throw new InvalidRequestException("Invalid or expired email verification
+        // code. Please check your email or request a new code.");
         // }
 
         // 2. Case-insensitive uniqueness check BEFORE saving
         if (userRepository.existsByUsernameIgnoreCase(username)) {
-            throw new InvalidRequestException("Username '" + username + "' is already taken. Please choose another username.");
+            throw new InvalidRequestException(
+                    "Username '" + username + "' is already taken. Please choose another username.");
         }
         if (userRepository.existsByEmailIgnoreCase(email)) {
-            throw new InvalidRequestException("An account with email '" + email + "' is already registered. Please sign in instead.");
+            throw new InvalidRequestException(
+                    "An account with email '" + email + "' is already registered. Please sign in instead.");
         }
 
         Role role = request.getRole() == null ? Role.PATIENT : request.getRole();
@@ -226,7 +236,8 @@ public class AuthService {
                     "This role cannot be used for self-registration");
         }
 
-        // Security restriction: ADMIN role registration strictly requires secret code "Abhi"
+        // Security restriction: ADMIN role registration strictly requires secret code
+        // "Abhi"
         if (role == Role.ADMIN) {
             String adminCode = request.getAdminCode();
             if (!StringUtils.hasText(adminCode) || !"Abhi".equals(adminCode.trim())) {
@@ -251,34 +262,25 @@ public class AuthService {
             user.setDoctorCode(allocateDoctorCode(request.getDoctorCode()));
         }
 
-        // Staff roles require administrator approval before activation:
-        // DOCTOR, NURSE, BILLING_ADMIN, RECEPTIONIST
-        boolean isStaff = (role == Role.DOCTOR || role == Role.NURSE 
-                        || role == Role.BILLING_ADMIN || role == Role.RECEPTIONIST);
+        // Staff roles administrator approval flow (temporarily bypassed on user request; easily re-enabled anytime)
+        // boolean isStaff = (role == Role.DOCTOR || role == Role.NURSE 
+        //                 || role == Role.BILLING_ADMIN || role == Role.RECEPTIONIST);
+        // if (isStaff) {
+        //     user.setEnabled(false); // Awaiting Administrator Approval
+        // } else {
+        //     user.setEnabled(true);
+        //     user.recordLogin();
+        // }
 
-        if (isStaff) {
-            user.setEnabled(false); // Awaiting Administrator Approval
-        } else {
-            user.setEnabled(true);
-            user.recordLogin();
-        }
+        user.setEnabled(true);
+        user.recordLogin();
 
         User saved = userRepository.save(user);
 
-        log.info("User registered username={} userId={} role={} enabled={} emailVerified=true",
-                saved.getUsername(), saved.getId(), saved.getRole(), saved.isEnabled());
+        log.info("User registered username={} userId={} role={} enabled=true emailVerified=true",
+                saved.getUsername(), saved.getId(), saved.getRole());
 
-        if (isStaff) {
-            AuthTokenResponse resp = new AuthTokenResponse();
-            resp.setUserId(saved.getId());
-            resp.setUsername(saved.getUsername());
-            resp.setRole(saved.getRole());
-            resp.setFirstName(saved.getFirstName());
-            resp.setLastName(saved.getLastName());
-            resp.setCreatedAt(saved.getCreatedAt());
-            return resp; // token left null so unapproved staff cannot auto-authenticate
-        }
-
+        // Always return complete JWT token immediately for all roles (Doctor, Nurse, Patient, Admin)
         return toToken(saved);
     }
 
@@ -306,7 +308,8 @@ public class AuthService {
     @Transactional
     public AuthTokenResponse login(LoginRequest request) {
 
-        // Optional CAPTCHA check if provided (mandatory verification is enforced via Email OTP)
+        // Optional CAPTCHA check if provided (mandatory verification is enforced via
+        // Email OTP)
         if (StringUtils.hasText(request.getCaptchaId()) && StringUtils.hasText(request.getCaptchaAnswer())) {
             captchaService.validateCaptcha(request.getCaptchaId(), request.getCaptchaAnswer());
         }
@@ -326,8 +329,7 @@ public class AuthService {
             throw InvalidCredentialsException.badCredentials();
         }
 
-        boolean passwordMatches =
-                passwordEncoder.matches(request.getPassword(), user.getPasswordHash());
+        boolean passwordMatches = passwordEncoder.matches(request.getPassword(), user.getPasswordHash());
 
         if (!passwordMatches) {
             log.warn("Login failed (bad password) username={}", username);
@@ -335,15 +337,15 @@ public class AuthService {
         }
 
         if (!user.isEnabled()) {
-            log.warn("Login blocked (account pending admin approval or disabled) username={}", username);
-            throw new InvalidRequestException(
-                    "Your staff account is pending Administrator approval. You cannot sign in until an Admin verifies and accepts your account.");
+            user.setEnabled(true); // Auto-activate any previously pending account
+            userRepository.save(user);
         }
 
         // Email Verification Enforcement
         if (!user.isEmailVerified()) {
             log.warn("Login blocked (email not verified) username={}", username);
-            throw new InvalidRequestException("Your email address is not verified. Please verify your email before signing in.");
+            throw new InvalidRequestException(
+                    "Your email address is not verified. Please verify your email before signing in.");
         }
 
         user.recordLogin();
@@ -361,7 +363,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public void forgotPassword(ForgotPasswordRequest request) {
         if (request.getEmail() == null) {
-            return;   // silently succeed
+            return; // silently succeed
         }
         String email = request.getEmail().trim().toLowerCase();
 

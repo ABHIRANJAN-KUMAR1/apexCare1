@@ -113,22 +113,26 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Login blocked when staff account is disabled / pending administrator approval")
-    void login_whenAccountDisabled_shouldThrowInvalidRequestException() {
+    @DisplayName("Auto-activates staff account if previously disabled on login")
+    void login_whenAccountDisabled_shouldAutoActivateAndReturnToken() {
         LoginRequest request = createLoginRequest("doctor_sharma", "Doctor@123");
 
         User user = new User();
+        user.setId(UUID.randomUUID());
         user.setUsername("doctor_sharma");
         user.setPasswordHash("$2a$10$hashedpassword");
         user.setRole(Role.DOCTOR);
-        user.setEnabled(false); // Pending approval
+        user.setEnabled(false); // Previously pending approval
+        user.setEmailVerified(true);
 
         when(userRepository.findByUsernameIgnoreCase("doctor_sharma")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("Doctor@123", "$2a$10$hashedpassword")).thenReturn(true);
+        when(userRepository.save(any(User.class))).thenReturn(user);
+        when(jwtService.generateToken(any(), any(), any(), any(), any())).thenReturn("mock-jwt-token");
 
-        assertThatThrownBy(() -> authService.login(request))
-                .isInstanceOf(InvalidRequestException.class)
-                .hasMessageContaining("pending Administrator approval");
+        AuthTokenResponse response = authService.login(request);
+        assertThat(response).isNotNull();
+        assertThat(response.getToken()).isEqualTo("mock-jwt-token");
     }
 
     @Test
