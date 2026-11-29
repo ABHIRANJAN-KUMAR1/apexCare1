@@ -1,0 +1,27 @@
+{
+  "name": "ApexCare Cloud Microservices",
+  "image": "mcr.microsoft.com/devcontainers/java:17",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17",
+      "installMaven": "true"
+    }
+  },
+  "forwardPorts": [8085, 8761, 8081, 8082, 8083, 8084],
+  "portsAttributes": {
+    "8085": {
+      "label": "ApexCare API Gateway",
+      "visibility": "public"
+    },
+    "8761": {
+      "label": "Eureka Service Discovery",
+      "visibility": "public"
+    },
+    "8081": { "label": "Auth Service & Swagger" },
+    "8082": { "label": "Patient Service & Swagger" },
+    "8083": { "label": "Appointment Service & Swagger" },
+    "8084": { "label": "Billing Service & Swagger" }
+  },
+  "postCreateCommand": "cd ApexCare-main/ApexCare-main && chmod +x cloud-start.sh"
+}

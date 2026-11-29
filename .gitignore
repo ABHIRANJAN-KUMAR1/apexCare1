@@ -3,6 +3,8 @@
 
 # Whitelist ApexCare project files
 !/.gitignore
+!/.devcontainer/
+!/.devcontainer/**
 !/ApexCare-main/
 !/ApexCare-main/**
 !/ApexCare_Postman_Collection.json
