@@ -25,3 +25,8 @@
 **/.idea/
 **/*.class
 **/*.log
+
+# Terraform local cache & state files
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
